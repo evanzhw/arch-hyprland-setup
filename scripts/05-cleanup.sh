@@ -79,7 +79,8 @@ prune_limine_entries() {
     esp_partn="$(sudo findmnt -no PARTN -T "${limine_conf}" 2>/dev/null | tr -d '[:space:]' || true)"
 
     local tmp_conf
-    tmp_conf="$(mktemp /tmp/limine.conf.XXXXXX)"
+    # Create as root so `sudo python3` can write to it under fs.protected_regular=1/2
+    tmp_conf="$(sudo mktemp /tmp/limine.conf.XXXXXX)"
 
     # Prints the removed entry names on stderr; exit 3 = nothing to change.
     local rc=0
@@ -209,7 +210,7 @@ PYEOF
             log_warn "Left ${limine_conf} unchanged (see message above)."
             ;;
     esac
-    rm -f "${tmp_conf}"
+    sudo rm -f "${tmp_conf}"
 }
 
 remove_orphans() {
