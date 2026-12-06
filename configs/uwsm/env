@@ -1,0 +1,18 @@
+# UWSM session environment (~/.config/uwsm/env)
+# Loaded by UWSM before Hyprland starts, so the compositor, systemd --user
+# services and every app launched with `uwsm app --` all see these.
+# UWSM sets the XDG_* session variables itself; don't set them here.
+#
+# Only what isn't already a default is set. Things deliberately NOT set because
+# they are defaults now: LIBVA_DRIVER_NAME (libva maps the `xe` driver to iHD),
+# MOZ_ENABLE_WAYLAND (Firefox uses Wayland natively since 121), QT_QPA_PLATFORM,
+# GDK_BACKEND, ELECTRON_OZONE_PLATFORM_HINT (toolkits pick Wayland themselves).
+
+# Moved here from the upstream hyprland.lua, as the UWSM wiki recommends.
+export XCURSOR_SIZE=24
+
+# Dolphin / Qt apps outside KDE: take the icon theme from qt6ct.
+export QT_QPA_PLATFORMTHEME=qt6ct
+
+# Dolphin "Open With" menu is empty outside Plasma without this (archlinux-xdg-menu).
+export XDG_MENU_PREFIX=arch-

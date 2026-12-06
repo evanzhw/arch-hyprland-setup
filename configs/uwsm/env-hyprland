@@ -1,0 +1,5 @@
+# Hyprland-only UWSM environment (~/.config/uwsm/env-hyprland)
+# The UWSM wiki puts HYPR* and AQ_* variables here instead of hyprland.lua.
+
+# Moved here from the upstream hyprland.lua.
+export HYPRCURSOR_SIZE=24

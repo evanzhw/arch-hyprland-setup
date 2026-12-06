@@ -1,0 +1,34 @@
+#!/bin/sh
+# /usr/local/sbin/intel-lpmd-auto-profiles
+#
+# Lets intel-lpmd use its opportunistic Low Power Mode (AUTO = 0) while the
+# balanced and power-saver profiles are active. Intel ships -1 ("never enter
+# Low Power Mode") for every profile, and intel-lpmd follows the profile that
+# tlp-pd publishes over D-Bus, so with the stock files it never parks work on
+# the LP E-cores. Performance stays at Intel's -1.
+#
+# Every /etc/intel_lpmd/intel_lpmd_config*.xml is patched because the daemon
+# loads the CPU-specific file when one exists (Panther Lake = family 6,
+# model 204 -> intel_lpmd_config_F6_M204.xml), not the generic one.
+#
+# The intel-lpmd package doesn't mark these files as config (no backup=), so
+# every package upgrade overwrites them. A pacman hook
+# (/etc/pacman.d/hooks/intel-lpmd-auto-profiles.hook) re-runs this script
+# after each install/upgrade of intel-lpmd.
+set -eu
+
+changed=0
+for f in /etc/intel_lpmd/intel_lpmd_config*.xml; do
+    [ -f "$f" ] || continue
+    before=$(cksum < "$f")
+    sed -i -E \
+        -e 's|<BalancedDef>[^<]*</BalancedDef>|<BalancedDef>0</BalancedDef>|' \
+        -e 's|<PowersaverDef>[^<]*</PowersaverDef>|<PowersaverDef>0</PowersaverDef>|' \
+        "$f"
+    [ "$before" = "$(cksum < "$f")" ] || changed=1
+done
+
+# Apply right away if the daemon is running (does nothing in a chroot).
+if [ "$changed" -eq 1 ]; then
+    systemctl try-restart intel_lpmd.service >/dev/null 2>&1 || true
+fi

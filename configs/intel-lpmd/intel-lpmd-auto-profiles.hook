@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = intel-lpmd
+
+[Action]
+Description = Re-enabling intel-lpmd AUTO mode for balanced/power-saver profiles...
+When = PostTransaction
+Exec = /usr/local/sbin/intel-lpmd-auto-profiles
