@@ -42,10 +42,55 @@ add_cachyos_repo() {
     log_ok "CachyOS repositories installed and signing keys imported"
 }
 
+clear_pacman_cache() {
+    # `--noconfirm` answers -Scc's "remove ALL files from cache? [y/N]" with "No",
+    # so feed "y" explicitly. (`|| true` prevents yes's SIGPIPE from tripping pipefail.)
+    { yes || true; } | sudo pacman -Scc >/dev/null
+}
+
+refresh_keyrings() {
+    log_info "Refreshing Arch and CachyOS keyrings..."
+    sudo pacman -Syy --noconfirm
+    if ! sudo pacman -S --needed --noconfirm archlinux-keyring cachyos-keyring; then
+        log_warn "Keyring package sync failed; re-importing CachyOS master key (F3B607488DB35A47)..."
+        sudo pacman-key --recv-keys F3B607488DB35A47 --keyserver keyserver.ubuntu.com
+        sudo pacman-key --lsign-key F3B607488DB35A47
+        sudo pacman-key --populate archlinux cachyos
+        clear_pacman_cache
+        sudo pacman -Syy --noconfirm
+        sudo pacman -S --needed --noconfirm archlinux-keyring cachyos-keyring
+    fi
+    sudo pacman-key --populate archlinux cachyos
+}
+
+pacman_with_retry() {
+    if sudo pacman "$@"; then
+        return 0
+    fi
+
+    log_warn "pacman transaction failed (stale cache, keyring, or mid-sync mirror). Cleaning cache, refreshing mirrors/keyrings, and retrying once..."
+    clear_pacman_cache
+    if command -v cachyos-rate-mirrors >/dev/null 2>&1; then
+        sudo cachyos-rate-mirrors || true
+    fi
+    refresh_keyrings
+    sudo pacman "$@"
+}
+
 sync_and_optimize_packages() {
     log_step "Synchronizing databases and replacing packages with CachyOS builds"
+
+    # Clear cached stock Arch tarballs before switching to CachyOS repos: if a
+    # CachyOS-rebuilt package (e.g. limine) shares the exact filename of a cached
+    # Arch package, pacman reuses the Arch tarball and fails CachyOS PGP verification.
+    log_info "Clearing cached stock Arch packages to avoid Arch/CachyOS signature collisions..."
+    clear_pacman_cache
+
+    # Ensure Arch & CachyOS keyrings are current and populated before upgrading
+    refresh_keyrings
+
     # Full sync + upgrade first (never use `pacman -Sy` alone on Arch)
-    sudo pacman -Syu --noconfirm
+    pacman_with_retry -Syu --noconfirm
     export _ARCH_SETUP_SYNCED=1
 
     # Reinstall all native repo packages from the highest-priority repo (CachyOS)
@@ -53,14 +98,14 @@ sync_and_optimize_packages() {
     mapfile -t native_pkgs < <(pacman -Qqn)
     if (( ${#native_pkgs[@]} > 0 )); then
         log_info "Replacing ${#native_pkgs[@]} native packages with CPU-optimized CachyOS builds..."
-        sudo pacman -S --noconfirm "${native_pkgs[@]}"
+        pacman_with_retry -S --noconfirm "${native_pkgs[@]}"
     fi
     log_ok "Native packages upgraded to CachyOS builds"
 }
 
 install_cachyos_kernel_and_firmware() {
     log_step "Installing CachyOS kernel, headers, Intel microcode, and firmware"
-    pac_install \
+    pacman_with_retry -S --needed --noconfirm \
         linux-cachyos \
         linux-cachyos-headers \
         intel-ucode \
