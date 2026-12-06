@@ -231,6 +231,12 @@ clean_package_cache() {
     local before
     before="$(du -sh /var/cache/pacman/pkg 2>/dev/null | awk '{print $1}')"
 
+    # Interrupted pacman downloads can leave `download-*` directories behind,
+    # which make `pacman -Scc` fail with "Is a directory".
+    if [[ -d /var/cache/pacman/pkg ]]; then
+        sudo find /var/cache/pacman/pkg -mindepth 1 -maxdepth 1 -type d -name 'download-*' -exec rm -rf -- {} +
+    fi
+
     # `--noconfirm` answers the -Scc prompts with their default, which is "No"
     # for "remove ALL files from cache", so answer every prompt with "y".
     # (`|| true` stops yes's SIGPIPE from tripping pipefail.)

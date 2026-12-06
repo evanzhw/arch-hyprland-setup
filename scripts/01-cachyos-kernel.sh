@@ -43,6 +43,11 @@ add_cachyos_repo() {
 }
 
 clear_pacman_cache() {
+    # Interrupted pacman downloads leave behind `download-*` subdirectories in
+    # /var/cache/pacman/pkg/, which cause `pacman -Scc` to fail with "Is a directory".
+    if [[ -d /var/cache/pacman/pkg ]]; then
+        sudo find /var/cache/pacman/pkg -mindepth 1 -maxdepth 1 -type d -name 'download-*' -exec rm -rf -- {} +
+    fi
     # `--noconfirm` answers -Scc's "remove ALL files from cache? [y/N]" with "No",
     # so feed "y" explicitly. (`|| true` prevents yes's SIGPIPE from tripping pipefail.)
     { yes || true; } | sudo pacman -Scc >/dev/null
