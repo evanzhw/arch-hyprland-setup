@@ -31,6 +31,8 @@ arch-hyprland-setup/
     │   ├── config.jsonc                   # Our own layout: workspaces, clock, tlp-pd profile, battery watts, etc.
     │   └── style.css                      # Our own minimal dark style
     ├── qt6ct/qt6ct.conf                   # Dark Breeze style + Breeze Dark icon theme for Dolphin/Qt6
+    ├── gtk-3.0/settings.ini               # Dark GTK3 theme (adw-gtk3-dark) + Breeze Dark icons
+    ├── gtk-4.0/settings.ini               # Dark GTK4 preference + Breeze Dark icons
     └── zsh/
         ├── zprofile                       # UWSM Hyprland TTY1 autostart (wiki snippet)
         └── zshrc                          # History, keys, prompt, Tab completion, autosuggestions, syntax highlighting

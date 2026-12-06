@@ -5,7 +5,7 @@
 # Improvements over the original manual notes:
 #   1. Installs missing essentials for a seamless minimal Hyprland desktop:
 #        - `libnotify` (provides `notify-send` used to test Mako!)
-#        - `xdg-desktop-portal-gtk`, `dconf` (GTK/Electron/Firefox file picker + dark theme)
+#        - `xdg-desktop-portal-gtk`, `dconf`, `adw-gtk-theme` (GTK3/4/Electron/Firefox file picker + dark theme)
 #        - `archlinux-xdg-menu`, `qt6ct`, `breeze`, `breeze-icons` (dark Qt6/Dolphin + "Open With")
 #        - `wl-clipboard`, `grim`, `slurp` (Wayland clipboard + screenshots)
 #        - `playerctl`, `pavucontrol` (media keys + audio GUI mixer)
@@ -54,6 +54,7 @@ install_hyprland_packages() {
         xdg-desktop-portal-hyprland \
         xdg-desktop-portal-gtk \
         dconf \
+        adw-gtk-theme \
         qt5-wayland \
         qt6-wayland \
         qt6ct \
@@ -96,6 +97,8 @@ deploy_user_configs() {
     install_user_file "${CONFIG_DIR}/waybar/config.jsonc"       "${HOME}/.config/waybar/config.jsonc"       0644
     install_user_file "${CONFIG_DIR}/waybar/style.css"          "${HOME}/.config/waybar/style.css"          0644
     install_user_file "${CONFIG_DIR}/qt6ct/qt6ct.conf"          "${HOME}/.config/qt6ct/qt6ct.conf"          0644
+    install_user_file "${CONFIG_DIR}/gtk-3.0/settings.ini"      "${HOME}/.config/gtk-3.0/settings.ini"      0644
+    install_user_file "${CONFIG_DIR}/gtk-4.0/settings.ini"      "${HOME}/.config/gtk-4.0/settings.ini"      0644
 
     # Ensure Dolphin's desktop file menu cache is built for XDG_MENU_PREFIX=arch-
     if command -v kbuildsycoca6 >/dev/null 2>&1; then
@@ -111,8 +114,8 @@ deploy_user_configs() {
         fi
     fi
 
-    # Set dark color-scheme preference for xdg-desktop-portal-gtk (Firefox, GTK4,
-    # Electron) when still at 'default', using the user D-Bus session so dconf persists.
+    # Set system-wide dark theme preferences in dconf for xdg-desktop-portal-gtk
+    # (Firefox, GTK3/4, libadwaita, Electron) when still at defaults.
     if command -v gsettings >/dev/null 2>&1; then
         local dbus_env=()
         if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "/run/user/${UID}/bus" ]]; then
@@ -120,11 +123,21 @@ deploy_user_configs() {
         elif [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]] && command -v dbus-run-session >/dev/null 2>&1; then
             dbus_env=(dbus-run-session --)
         fi
-        local cur_scheme
+        local cur_scheme cur_theme cur_icons
         cur_scheme="$("${dbus_env[@]}" gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || true)"
-        if [[ "${cur_scheme}" == "'default'" ]]; then
+        if [[ -z "${cur_scheme}" || "${cur_scheme}" == "'default'" ]]; then
             "${dbus_env[@]}" gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 || true
             log_ok "Configured dark theme preference (org.gnome.desktop.interface color-scheme='prefer-dark')"
+        fi
+        cur_theme="$("${dbus_env[@]}" gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
+        if [[ -z "${cur_theme}" || "${cur_theme}" == "'Adwaita'" ]]; then
+            "${dbus_env[@]}" gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' >/dev/null 2>&1 || true
+            log_ok "Configured GTK3 dark theme (org.gnome.desktop.interface gtk-theme='adw-gtk3-dark')"
+        fi
+        cur_icons="$("${dbus_env[@]}" gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null || true)"
+        if [[ -z "${cur_icons}" || "${cur_icons}" == "'Adwaita'" ]]; then
+            "${dbus_env[@]}" gsettings set org.gnome.desktop.interface icon-theme 'breeze-dark' >/dev/null 2>&1 || true
+            log_ok "Configured GTK icon theme (org.gnome.desktop.interface icon-theme='breeze-dark')"
         fi
     fi
 
