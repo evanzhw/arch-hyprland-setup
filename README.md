@@ -24,7 +24,7 @@ arch-hyprland-setup/
     ├── uwsm/env-hyprland                  # HYPRCURSOR_SIZE (moved out of hyprland.lua per UWSM wiki)
     ├── hypr/
     │   ├── hyprland.lua                   # Upstream example + [custom]-tagged changes
-    │   ├── hypridle.conf                  # Upstream wiki example: dim -> lock -> screen off -> suspend
+    │   ├── hypridle.conf                  # Upstream wiki example: dim -> lock -> suspend
     │   ├── hyprlock.conf                  # Upstream example (hyprlock 0.9.7) + $LAYOUT[!] single-layout fix
     │   └── hyprlauncher.conf              # Defaults + `uwsm app --` launch prefix
     ├── waybar/
@@ -171,7 +171,7 @@ Already installed with an older version of this folder? From the CachyOS kernel,
      ```
 5. **Interactive Sanity Tests**
    - Polkit GUI prompt: `pkexec echo "Polkit is working!"`
-   - Lock screen: `loginctl lock-session` (or `SUPER + ALT + L`)
+   - Lock screen: `loginctl lock-session` (or `SUPER + L`)
    - Intel Low Power Mode: `systemctl status intel_lpmd.service` and `journalctl -b -u intel_lpmd.service` (Arch's `intel_lpmd_control` 0.1.0 only accepts `ON|OFF|AUTO`)
    - Battery/power draw & C-state audit (unplug AC, wait 30s idle):
      ```bash
@@ -214,7 +214,7 @@ Already installed with an older version of this folder? From the CachyOS kernel,
 - **Smart Profile Switching + `tlp-pd`**: TLP's default `TLP_AUTO_SWITCH=2` uses **`PRF` (performance)** on AC; the drop-in changes battery to **`SAV` (power-saver)** (TLP default: balanced). `tlp-pd` provides the standard `org.freedesktop.UPower.PowerProfiles` D-Bus service (plus the legacy `net.hadess.PowerProfiles` name that intel-lpmd and Waybar use) so you can click the Waybar power icon (or run `tlpctl set balanced`) anytime without TLP fighting your manual override.
 - **What the drop-in changes**: turbo boost and HWP dynamic boost off in power-saver (`CPU_BOOST_ON_SAV=0`, `CPU_HWP_DYN_BOOST_ON_SAV=0`), and deeper PCIe ASPM on battery (`powersave` / `powersupersave`). Everything else (EPP policies, `INTEL_GPU_POWER_PROFILE`, platform profile, runtime PM, Wi-Fi power save, audio power save, `NMI_WATCHDOG=0`, 15 s dirty writeback) is already TLP's default.
   - Masks `systemd-rfkill.service` / `.socket` and removes conflicting `power-profiles-daemon`.
-- **Compositor Battery Savings**: Hyprland's variable frame rate (`misc:vfr`) is on by default. `hypridle` (upstream wiki example) dims the panel at 2.5 min, locks at 5 min, turns the screen off at 5.5 min, and suspends to `s2idle` at 15 min.
+- **Compositor Battery Savings**: Hyprland's variable frame rate (`misc:vfr`) is on by default. `hypridle` dims the panel at 2.5 min, locks at 5 min, and suspends to `s2idle` at 5.5 min.
 
 ### 4. Minimal Hyprland (v0.55+ Native Lua) + UWSM Best Practices
 - **Fixed root-owned config bug**: Original doc used `sudo nvim ~/.config/hypr/hyprlock.conf` and `hypridle.conf`, which creates root-owned files in `$HOME`. All user configs are installed with normal user ownership.
@@ -245,7 +245,7 @@ Upstream's binds are kept, except terminal / close window / exit (marked *change
 | `SUPER + Return` | Open terminal (`kitty`) — *changed, upstream: `SUPER + Q`* |
 | `SUPER + W` | Close active window — *changed, upstream: `SUPER + C`* |
 | `SUPER + M` | Exit Hyprland cleanly (`uwsm stop`) — *changed command, same key* |
-| `SUPER + R` | Open app launcher (`hyprlauncher`) |
+| `SUPER + Space` | Open app launcher (`hyprlauncher`) — *changed, upstream: `SUPER + R`* |
 | `SUPER + E` | Open file manager (`dolphin`) |
 | `SUPER + V` / `SUPER + P` / `SUPER + J` | Toggle floating / Pseudotile / Toggle split |
 | `SUPER + Arrows` | Move focus |
@@ -255,7 +255,8 @@ Upstream's binds are kept, except terminal / close window / exit (marked *change
 | `SUPER + mouse wheel` | Cycle through existing workspaces |
 | `SUPER + B` | Open browser (`firefox`) — *added* |
 | `SUPER + F` | Toggle fullscreen — *added* |
-| `SUPER + ALT + L` | Lock screen (`hyprlock` via `loginctl lock-session`) — *added* |
+| `SUPER + L` | Lock screen (`hyprlock` via `loginctl lock-session`) — *added* |
+| `SUPER + SHIFT + L` | Suspend immediately (`systemctl suspend`, locks before sleep) — *added* |
 | `Print` | Area screenshot -> clipboard (`grim` + `slurp` + `wl-copy`) — *added* |
 | `SHIFT + Print` | Fullscreen screenshot -> `~/Pictures/Screenshots/` — *added* |
 | `3-finger horizontal swipe` | Switch workspaces |
