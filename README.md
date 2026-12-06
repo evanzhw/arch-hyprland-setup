@@ -14,7 +14,7 @@ arch-hyprland-setup/
 │   ├── lib.sh                             # Shared logging, backup, and pacman helpers
 │   ├── 01-cachyos-kernel.sh               # Stage 1: CachyOS repo/kernel, initramfs, Limine entry
 │   ├── 02-intel-power-tlp.sh              # Stage 2a: Intel Panther Lake stack, intel-lpmd, thermald, TLP 1.11
-│   ├── 03-hyprland-desktop.sh             # Stage 2b: Minimal Hyprland (Lua), UWSM, Waybar, Mako, Zsh
+│   ├── 03-hyprland-desktop.sh             # Stage 2b: Minimal Hyprland (Lua), UWSM, Waybar, Mako, Zsh, yay + Antigravity
 │   ├── 05-cleanup.sh                      # Stage 2c: Remove stock kernel + its Limine entry, orphans, pacman cache
 │   └── 04-verify.sh                       # Stage 3: Hardware, GPU/NPU, power, idle, and session diagnostics
 └── configs/                               # Upstream default + only the changes we need (except Waybar)

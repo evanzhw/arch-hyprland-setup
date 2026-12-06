@@ -14,6 +14,8 @@
 #          (the Nerd Font also supplies the Waybar icons)
 #        - `zsh`, `zsh-completions`, `zsh-autosuggestions`,
 #          `zsh-syntax-highlighting` (default shell + native Arch plugins)
+#        - `yay` (from CachyOS repo or built via `yay-bin` AUR fallback) +
+#          AUR apps: `antigravity`, `antigravity-cli`
 #   2. Never runs `sudo` on `~/.config/*` (fixes root-owned config bug).
 #   3. Configures UWSM cleanly with Zsh as default login shell:
 #        - Sets `/usr/bin/zsh` as default login shell (`chsh`)
@@ -83,6 +85,35 @@ install_hyprland_packages() {
         zsh-syntax-highlighting
 
     log_ok "Hyprland minimal desktop and Zsh packages installed"
+}
+
+install_yay_and_aur_packages() {
+    log_step "Setting up yay AUR helper and installing Antigravity apps"
+
+    if command -v yay >/dev/null 2>&1; then
+        log_ok "yay is already installed"
+    elif pacman -Si yay >/dev/null 2>&1; then
+        # CachyOS repo ships a prebuilt `yay` package
+        pac_install yay
+    else
+        # Fallback for stock Arch (--skip-cachyos): build yay-bin from AUR
+        pac_install base-devel git
+        local tmpdir
+        tmpdir="$(mktemp -d /tmp/yay-bin.XXXXXX)"
+        git clone --depth=1 https://aur.archlinux.org/yay-bin.git "${tmpdir}/yay-bin"
+        (cd "${tmpdir}/yay-bin" && makepkg -si --noconfirm)
+        rm -rf "${tmpdir}"
+        log_ok "Built and installed yay-bin from AUR"
+    fi
+
+    local aur_pkgs=(antigravity antigravity-cli)
+    log_info "Installing AUR packages: ${aur_pkgs[*]}"
+    yay -S --needed --noconfirm \
+        --answerclean None \
+        --answerdiff None \
+        --answeredit None \
+        "${aur_pkgs[@]}"
+    log_ok "AUR packages installed: ${aur_pkgs[*]}"
 }
 
 deploy_user_configs() {
@@ -283,6 +314,7 @@ main() {
     ensure_system_synced
 
     install_hyprland_packages
+    install_yay_and_aur_packages
     deploy_user_configs
     retire_old_defaults
     configure_default_shell_zsh
