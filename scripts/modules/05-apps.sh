@@ -2,21 +2,24 @@
 # ==============================================================================
 # Module: 05-apps.sh (apps)
 #
-# Installs `yay` (from the CachyOS repo, or built from `yay-bin` as fallback)
-# plus the extra repository and AUR packages declared in `PACMAN_APPS` and
-# `AUR_APPS`. Edit those arrays and re-run this module anytime to add packages.
+# Installs `yay` (from the CachyOS repo, or built from `yay-bin` as fallback),
+# installs the extra repository and AUR packages declared in `PACMAN_APPS` and
+# `AUR_APPS`, and runs interactive GitHub CLI (`gh`) authentication when needed.
+# Edit the package arrays and re-run this module anytime to add packages.
 # ==============================================================================
 
 MODULE_ID="apps"
 MODULE_NAME="Extra & AUR Apps"
-MODULE_DESC="yay AUR helper and additional user packages (antigravity, antigravity-cli)"
+MODULE_DESC="yay AUR helper, GitHub CLI (gh), and extra packages (antigravity, antigravity-cli)"
 MODULE_NEEDS_SUDO=1
 MODULE_NEEDS_NETWORK=1
 MODULE_NEEDS_SYNC=1
 MODULE_INCLUDE_IN_ALL=1
 
 # Official Arch / CachyOS repository packages
-PACMAN_APPS=()
+PACMAN_APPS=(
+    github-cli
+)
 
 # AUR packages installed via yay
 AUR_APPS=(
@@ -35,7 +38,11 @@ module_status() {
     done
 
     if command -v yay >/dev/null 2>&1 && (( installed == total )); then
-        printf 'installed (%d/%d)\n' "${installed}" "${total}"
+        if command -v gh >/dev/null 2>&1 && ! gh auth status >/dev/null 2>&1; then
+            printf 'partial (%d/%d, gh login needed)\n' "${installed}" "${total}"
+        else
+            printf 'installed (%d/%d)\n' "${installed}" "${total}"
+        fi
     elif command -v yay >/dev/null 2>&1 || (( installed > 0 )); then
         printf 'partial (%d/%d)\n' "${installed}" "${total}"
     else
@@ -64,6 +71,32 @@ ensure_yay() {
     log_ok "Built and installed yay-bin"
 }
 
+# Authenticate GitHub CLI interactively if not already logged in, and configure
+# git to use gh for GitHub HTTPS credentials.
+setup_github_cli() {
+    log_step "Configuring GitHub CLI (gh)"
+
+    if ! command -v gh >/dev/null 2>&1; then
+        log_warn "gh not found; skipping GitHub CLI authentication"
+        return 0
+    fi
+
+    if gh auth status >/dev/null 2>&1; then
+        log_ok "GitHub CLI is already authenticated"
+    elif [[ ! -t 0 ]]; then
+        log_warn "Non-interactive shell; run 'gh auth login' manually to authenticate GitHub CLI"
+        return 0
+    else
+        log_info "Launching 'gh auth login' — follow the prompts to sign in to GitHub..."
+        gh auth login
+    fi
+
+    if gh auth status >/dev/null 2>&1; then
+        gh auth setup-git >/dev/null 2>&1 || true
+        log_ok "GitHub CLI git credential helper configured"
+    fi
+}
+
 module_run() {
     if (( ${#PACMAN_APPS[@]} > 0 )); then
         log_step "Installing extra repository packages"
@@ -79,6 +112,8 @@ module_run() {
             "${AUR_APPS[@]}"
         log_ok "AUR packages installed: ${AUR_APPS[*]}"
     fi
+
+    setup_github_cli
 
     log_ok "Extra & AUR apps setup complete!"
 }

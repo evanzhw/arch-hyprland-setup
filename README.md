@@ -18,7 +18,7 @@ arch-hyprland-setup/
 │       ├── 02-intel-power.sh          # Intel Xe3/NPU/IPU7 stack, TLP 1.11, thermald, intel-lpmd, Net/BT, TTY font
 │       ├── 03-hyprland.sh             # Hyprland (Lua), UWSM, Waybar, Mako, dark themes, PipeWire, fonts
 │       ├── 04-zsh.sh                  # Zsh default login shell, official plugins, ~/.zprofile & ~/.zshrc
-│       ├── 05-apps.sh                 # yay AUR helper and extra user packages
+│       ├── 05-apps.sh                 # yay AUR helper, GitHub CLI (gh), and extra user packages
 │       ├── 06-cleanup.sh              # Remove stock kernel + dead Limine entries, orphans, pacman cache
 │       └── 07-verify.sh               # Read-only hardware, power, shell, and Hyprland diagnostics
 └── configs/
