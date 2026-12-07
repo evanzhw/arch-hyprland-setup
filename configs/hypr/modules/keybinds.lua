@@ -1,6 +1,6 @@
 -- Keybindings (~/.config/hypr/modules/keybinds.lua)
 -- Defines default apps (launched under `uwsm app --` systemd units), window/workspace
--- controls, scratchpad, screenshots, mouse actions, and lock-safe media/backlight keys.
+-- controls, screenshots, mouse actions, and lock-safe media/backlight keys.
 
 local mainMod     = "SUPER"
 local terminal    = "uwsm app -- kitty"
@@ -13,7 +13,7 @@ hl.bind(mainMod .. " + Return",    hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + space",     hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + M",         hl.dsp.exec_cmd("uwsm stop"))
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("uwsm stop"))
 hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("systemctl suspend"))
 
@@ -40,10 +40,6 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
-
--- Scratchpad workspace
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Mouse: scroll workspaces, drag/resize windows
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))

@@ -150,11 +150,10 @@ fi
 | `SUPER + W` | Close active window |
 | `SUPER + F` | Toggle fullscreen |
 | `SUPER + V` / `P` / `J` | Toggle floating / Pseudotile / Toggle split |
-| `SUPER + M` | Exit Hyprland (`uwsm stop`) |
+| `SUPER + SHIFT + Q` | Exit Hyprland (`uwsm stop`) |
 | `SUPER + L` / `SUPER + SHIFT + L` | Lock screen / Suspend |
 | `SUPER + Arrows` | Move focus |
 | `SUPER + 1..0` / `SHIFT + 1..0` | Switch workspace / Move window to workspace |
-| `SUPER + S` / `SHIFT + S` | Toggle scratchpad / Move window to scratchpad |
 | `SUPER + mouse wheel` | Cycle workspaces |
 | `Print` / `SHIFT + Print` | Area screenshot to clipboard / Fullscreen to `~/Pictures/Screenshots/` |
 | `3-finger horizontal swipe` | Switch workspaces |
