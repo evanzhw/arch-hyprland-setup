@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Module: 06-cleanup.sh (cleanup)
+# Module: 05-cleanup.sh (cleanup)
 #
 # Post-CachyOS cleanup (locked until booted into `linux-cachyos`): removes the
 # stock `linux` / `linux-headers` packages, prunes dead Limine boot entries

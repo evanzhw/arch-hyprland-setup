@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Module: 07-verify.sh (verify)
+# Module: 06-verify.sh (verify)
 #
 # Read-only diagnostics suite (always unlocked; best run inside Kitty on
 # Hyprland). Verifies the CachyOS kernel, Intel Panther Lake hardware drivers
@@ -203,7 +203,7 @@ check_shell() {
 check_hyprland_and_idle() {
     log_step "5. Hyprland, UWSM Services & Idle"
 
-    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    if is_in_hyprland; then
         check_pass "Running inside active Hyprland session"
         if command -v notify-send >/dev/null 2>&1 && notify-send "Arch Hyprland Verify" "Mako notifications working!" 2>/dev/null; then
             check_pass "Sent test notification via Mako"

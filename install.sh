@@ -127,7 +127,7 @@ status_color() {
 print_menu() {
     local kver session_label
     kver="$(uname -r)"
-    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    if is_in_hyprland; then
         session_label="${C_GREEN}Hyprland${C_RESET}"
     else
         session_label="${C_DIM}TTY / non-Hyprland${C_RESET}"
@@ -275,7 +275,7 @@ interactive_loop() {
         if (( ${#all_indices[@]} > 0 )); then
             prompt_hint="Enter option(s) (e.g. 3 or 2 3 4, 'a' for all setup, 'q' to quit): "
         else
-            prompt_hint="Enter option(s) (e.g. 1 or 1 7, 'q' to quit): "
+            prompt_hint="Enter option(s) (e.g. 1 or 1 6, 'q' to quit): "
         fi
 
         local raw_input="" tokens=()

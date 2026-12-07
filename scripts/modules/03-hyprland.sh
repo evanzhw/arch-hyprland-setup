@@ -21,7 +21,7 @@ module_check_prereqs() { require_booted_cachyos; }
 
 module_status() {
     if is_pkg_installed hyprland && [[ -f "${HOME}/.config/hypr/hyprland.lua" ]]; then
-        [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && printf 'running\n' || printf 'configured\n'
+        is_in_hyprland && printf 'running\n' || printf 'configured\n'
     else
         printf 'not configured\n'
     fi
@@ -157,7 +157,7 @@ enable_session_services() {
 
     # Apply changes immediately when re-run inside a running Hyprland session.
     systemctl --user try-restart hypridle.service waybar.service mako.service >/dev/null 2>&1 || true
-    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null 2>&1; then
+    if is_in_hyprland && command -v hyprctl >/dev/null 2>&1; then
         hyprctl reload >/dev/null 2>&1 || true
         log_ok "Reloaded live Hyprland session"
     fi

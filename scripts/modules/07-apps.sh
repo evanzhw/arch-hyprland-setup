@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Module: 05-apps.sh (apps)
+# Module: 07-apps.sh (apps)
 #
-# Installs `yay` (from the CachyOS repo, or built from `yay-bin` as fallback),
-# installs the extra repository and AUR packages declared in `PACMAN_APPS` and
-# `AUR_APPS`, and runs interactive GitHub CLI (`gh`) authentication when needed.
-# Edit the package arrays and re-run this module anytime to add packages.
+# Runs inside an active Hyprland session (required for browser-based GitHub
+# authentication). Installs `yay` (from the CachyOS repo, or built from
+# `yay-bin` as fallback), installs the extra repository and AUR packages
+# declared in `PACMAN_APPS` and `AUR_APPS`, and runs interactive GitHub CLI
+# (`gh`) authentication when needed. Edit the package arrays and re-run this
+# module anytime to add packages.
 # ==============================================================================
 
 MODULE_ID="apps"
@@ -27,7 +29,10 @@ AUR_APPS=(
     antigravity-cli
 )
 
-module_check_prereqs() { require_booted_cachyos; }
+module_check_prereqs() {
+    require_booted_cachyos || return 1
+    require_hyprland_session "browser required for GitHub CLI auth"
+}
 
 module_status() {
     local all_pkgs=("${PACMAN_APPS[@]}" "${AUR_APPS[@]}")

@@ -109,6 +109,23 @@ require_booted_cachyos() {
     return 1
 }
 
+is_in_hyprland() {
+    [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]
+}
+
+require_hyprland_session() {
+    if is_in_hyprland; then
+        return 0
+    fi
+    local reason="${1:+ (${1})}"
+    if is_pkg_installed hyprland; then
+        printf 'run inside an active Hyprland session%s\n' "${reason}"
+    else
+        printf 'install hyprland and run inside a Hyprland session%s\n' "${reason}"
+    fi
+    return 1
+}
+
 # --- Pacman & boot helpers ----------------------------------------------------
 # Ensures `pacman -Syu` runs at most once per session, wraps idempotent installs,
 # clears stale cache/download-* dirs cleanly, and locates Limine across layouts.

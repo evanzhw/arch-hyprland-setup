@@ -18,9 +18,9 @@ arch-hyprland-setup/
 │       ├── 02-intel-power.sh          # Intel Xe3/NPU/IPU7 stack, TLP 1.11, thermald, intel-lpmd, Net/BT, TTY font
 │       ├── 03-hyprland.sh             # Hyprland (Lua), UWSM, Waybar, Mako, dark themes, PipeWire, fonts
 │       ├── 04-zsh.sh                  # Zsh default login shell, official plugins, ~/.zprofile & ~/.zshrc
-│       ├── 05-apps.sh                 # yay AUR helper, GitHub CLI (gh), and extra user packages
-│       ├── 06-cleanup.sh              # Remove stock kernel + dead Limine entries, orphans, pacman cache
-│       └── 07-verify.sh               # Read-only hardware, power, shell, and Hyprland diagnostics
+│       ├── 05-cleanup.sh              # Remove stock kernel + dead Limine entries, orphans, pacman cache
+│       ├── 06-verify.sh               # Read-only hardware, power, shell, and Hyprland diagnostics
+│       └── 07-apps.sh                 # yay AUR helper, GitHub CLI (gh), and extra user packages (Hyprland session)
 └── configs/
     ├── tlp/10-core-ultra-battery.conf # TLP battery power-saver drop-in
     ├── intel-lpmd/                    # AUTO profile helper + pacman upgrade hook
@@ -78,7 +78,8 @@ arch-hyprland-setup/
 ```
 The menu displays every module with its current status and enforces prerequisites automatically:
 - **On a fresh stock Arch kernel:** only `cachyos-kernel` and `verify` are unlocked. All post-kernel modules show `[LOCKED]` and cannot be selected until you install and reboot into `linux-cachyos`.
-- **After rebooting into `linux-cachyos`:** all modules unlock. Press `a` to run all post-kernel setup modules, or enter specific numbers/IDs (e.g. `3` or `2 3 4`).
+- **After rebooting into `linux-cachyos` (TTY):** core setup modules (`intel-power`, `hyprland`, `zsh`, `cleanup`) unlock. Press `a` to run all unlocked setup modules, or enter specific numbers/IDs (e.g. `3` or `2 3 4`).
+- **Inside an active Hyprland session:** `apps` unlocks (requires a GUI browser for interactive GitHub CLI authentication). Run `./install.sh apps` or select `7` from Kitty.
 
 ### Direct CLI & Hot-Swapping
 Edit any file in `configs/` or package list in `scripts/modules/`, then re-run just that module:
@@ -86,7 +87,7 @@ Edit any file in `configs/` or package list in `scripts/modules/`, then re-run j
 ```bash
 ./install.sh --list              # List all modules, statuses, and lock state
 ./install.sh hyprland            # Re-deploy Hyprland/Waybar configs and reload live session
-./install.sh apps                # Install packages listed in scripts/modules/05-apps.sh
+./install.sh apps                # Install packages listed in scripts/modules/07-apps.sh (inside Hyprland)
 ./install.sh hyprland zsh apps   # Run multiple modules (single sudo prompt + single pacman -Syu)
 ./install.sh --all               # Run all unlocked post-kernel setup modules
 ./install.sh verify              # Run read-only system diagnostics
@@ -95,8 +96,9 @@ Edit any file in `configs/` or package list in `scripts/modules/`, then re-run j
 Every module script is also self-contained and enforces its own prerequisites when run directly:
 ```bash
 ./scripts/modules/03-hyprland.sh
-./scripts/modules/06-cleanup.sh
-./scripts/modules/07-verify.sh
+./scripts/modules/05-cleanup.sh
+./scripts/modules/06-verify.sh
+./scripts/modules/07-apps.sh
 ```
 
 ### Adding a New Module
