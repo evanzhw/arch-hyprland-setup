@@ -1,3 +1,7 @@
+# Pacman hook (/etc/pacman.d/hooks/intel-lpmd-auto-profiles.hook)
+# Re-applies AUTO Low Power Mode to /etc/intel_lpmd/*.xml after every
+# intel-lpmd install or upgrade (package upgrades overwrite the XML files).
+
 [Trigger]
 Operation = Install
 Operation = Upgrade

@@ -1,8 +1,14 @@
+// Waybar layout and module config (~/.config/waybar/config.jsonc)
+// Top status bar with Hyprland workspaces/title, clock, clickable TLP power
+// profile toggle (via tlp-pd), backlight scroll, audio, network/BT TUIs,
+// battery wattage readout, and system tray.
 {
     "layer": "top",
     "position": "top",
     "height": 28,
     "spacing": 6,
+
+    // Bar layout: workspaces/title left, clock center, system indicators right
     "modules-left": [
         "hyprland/workspaces",
         "hyprland/window"
@@ -19,6 +25,8 @@
         "battery",
         "tray"
     ],
+
+    // Hyprland workspaces & active window title
     "hyprland/workspaces": {
         "format": "{name}",
         "sort-by": "number"
@@ -27,10 +35,14 @@
         "max-length": 48,
         "separate-outputs": true
     },
+
+    // Clock with calendar tooltip
     "clock": {
         "format": "{:%a %b %d  %H:%M}",
         "tooltip-format": "<tt><small>{calendar}</small></tt>"
     },
+
+    // Power profile switcher backed by tlp-pd over D-Bus (click to cycle profiles)
     "power-profiles-daemon": {
         "format": "{icon}",
         "tooltip-format": "Power profile: {profile}\nCPU driver: {cpu_driver}\nPlatform driver: {platform_driver}",
@@ -42,12 +54,16 @@
             "power-saver": ""
         }
     },
+
+    // Display brightness (scroll wheel adjusts by 5% via brightnessctl)
     "backlight": {
         "format": "{icon} {percent}%",
         "format-icons": ["󰃞", "󰃟", "󰃠"],
         "on-scroll-up": "brightnessctl -e4 -n2 set 5%+",
         "on-scroll-down": "brightnessctl -e4 -n2 set 5%-"
     },
+
+    // PipeWire volume (left-click opens pavucontrol; right-click toggles mute)
     "pulseaudio": {
         "format": "{icon} {volume}%",
         "format-muted": "󰖁 muted",
@@ -58,6 +74,8 @@
         "on-click": "uwsm app -- pavucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
+
+    // Wi-Fi / Ethernet status (click opens nmtui in kitty)
     "network": {
         "format-wifi": "󰤨 {essid} ({signalStrength}%)",
         "format-ethernet": "󰈀 {ipaddr}",
@@ -67,6 +85,8 @@
         "tooltip-format-disconnected": "Disconnected",
         "on-click": "uwsm app -- kitty -e nmtui"
     },
+
+    // Bluetooth status (click opens bluetui in kitty)
     "bluetooth": {
         "format": "󰂯",
         "format-connected": "󰂱 {device_alias}",
@@ -74,6 +94,8 @@
         "tooltip-format": "{controller_alias}\t{status}\n{device_enumerate}",
         "on-click": "uwsm app -- kitty -e bluetui"
     },
+
+    // Battery percentage and live wattage draw with warning/critical thresholds
     "battery": {
         "interval": 15,
         "states": {
@@ -86,6 +108,7 @@
         "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
         "tooltip-format": "{timeTo}\nDraw: {power:.2f} W"
     },
+
     "tray": {
         "spacing": 8
     }

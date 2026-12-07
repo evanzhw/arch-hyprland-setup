@@ -1,5 +1,5 @@
-# ~/.zprofile (read by Zsh login shells, e.g. TTY1)
-# Start Hyprland under UWSM on TTY1 (snippet from the Hyprland wiki UWSM page).
+# Zsh login profile (~/.zprofile)
+# Automatically launches Hyprland via UWSM when logging in on TTY1 (no-op on TTY2+/SSH).
 if command -v uwsm >/dev/null 2>&1 && uwsm check may-start -q; then
     exec uwsm start hyprland.desktop
 fi

@@ -1,39 +1,24 @@
-# ==============================================================================
-# Minimal Zsh Configuration (~/.zshrc)
-#
-# Zsh has no default ~/.zshrc on Arch, so everything here is an addition.
-# Plugins come from Arch [extra] (no framework):
-#   - zsh-completions         (extra completion definitions, auto-added to $fpath)
-#   - zsh-autosuggestions     (ONE grey inline completion as you type; accept with → or End)
-#   - zsh-syntax-highlighting (must be sourced LAST)
-#
-# Nothing is listed under the prompt while typing. (That live list is what
-# the zsh-autocomplete plugin does, so it isn't used.) Tab works as in plain
-# zsh: it completes, and lists candidates only if you press it on an ambiguous word.
-# ==============================================================================
+# Interactive Zsh configuration (~/.zshrc)
+# Uses official Arch plugins (completions, autosuggestions, syntax-highlighting)
+# with shared history, Emacs keybindings, and a lightweight Git-aware prompt.
 
-# Interactive shells only
 [[ -o interactive ]] || return
 
-# ------------------------------------------------------------------------------
-# 1. History & Shell Options
-# ------------------------------------------------------------------------------
+# History & shell options
 mkdir -p "${HOME}/.local/share/zsh"
 HISTFILE="${HOME}/.local/share/zsh/history"
 HISTSIZE=10000
 SAVEHIST=10000
 
-setopt AUTO_CD               # Type directory name directly to cd into it
+setopt AUTO_CD               # Type a directory name directly to cd into it
 setopt INTERACTIVE_COMMENTS  # Allow '#' comments in interactive commands
 setopt SHARE_HISTORY         # Share history across concurrent terminals
 setopt HIST_IGNORE_ALL_DUPS  # Drop older duplicate entries
-setopt HIST_IGNORE_SPACE     # Prefix command with space to keep out of history
-setopt HIST_REDUCE_BLANKS    # Strip superfluous whitespace in history
+setopt HIST_IGNORE_SPACE     # Prefix with a space to omit from history
+setopt HIST_REDUCE_BLANKS    # Strip extra whitespace in history
 setopt NO_BEEP               # Silence terminal bell
 
-# ------------------------------------------------------------------------------
-# 2. Keybindings (Emacs mode + Home/End/Delete/Ctrl+Arrow in Kitty and TTY)
-# ------------------------------------------------------------------------------
+# Keybindings (Emacs mode + Home/End/Delete/Ctrl+Arrow)
 bindkey -e
 bindkey '^[[H'    beginning-of-line
 bindkey '^[[F'    end-of-line
@@ -43,14 +28,10 @@ bindkey '^[[3~'   delete-char
 bindkey '^[[1;5C' forward-word
 bindkey '^[[1;5D' backward-word
 
-# ------------------------------------------------------------------------------
-# 3. Completion system (needed by Tab and by the autosuggestion "completion" strategy)
-# ------------------------------------------------------------------------------
+# Completion system
 autoload -Uz compinit && compinit
 
-# ------------------------------------------------------------------------------
-# 4. Minimal Native Prompt (Git-aware, no external dependencies)
-# ------------------------------------------------------------------------------
+# Git-aware prompt
 autoload -Uz add-zsh-hook vcs_info
 setopt PROMPT_SUBST
 
@@ -61,9 +42,7 @@ add-zsh-hook precmd vcs_info
 PROMPT='%F{blue}%~%f${vcs_info_msg_0_} %(?.%F{green}❯%f.%F{red}❯%f) '
 RPROMPT='%(?..%F{red}[%?]%f)'
 
-# ------------------------------------------------------------------------------
-# 5. Aliases
-# ------------------------------------------------------------------------------
+# Aliases
 alias ls='ls --color=auto'
 alias ll='ls -lh --color=auto'
 alias la='ls -lAh --color=auto'
@@ -71,12 +50,9 @@ alias grep='grep --color=auto'
 alias diff='diff --color=auto'
 alias power='tlpctl'
 
-# ------------------------------------------------------------------------------
-# 6. Plugins (syntax-highlighting MUST be last)
-# ------------------------------------------------------------------------------
+# Plugins (zsh-syntax-highlighting must be sourced last)
 if [[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
-    # Suggest from history first; if nothing matches, suggest what Tab would
-    # complete (so new commands/paths get an inline completion too).
+    # Suggest from history first, falling back to completion candidates (accept with → or End)
     ZSH_AUTOSUGGEST_STRATEGY=(history completion)
     source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi

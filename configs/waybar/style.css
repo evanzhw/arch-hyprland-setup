@@ -1,3 +1,10 @@
+/*
+ * Waybar stylesheet (~/.config/waybar/style.css)
+ * Minimal Catppuccin Mocha-inspired dark theme with state colors for active
+ * workspaces, TLP power profiles, battery levels, and muted/offline indicators.
+ */
+
+/* Base typography and bar container */
 * {
     font-family: "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
     font-size: 13px;
@@ -12,6 +19,7 @@ window#waybar {
     border-bottom: 1px solid #313244;
 }
 
+/* Workspaces & active window title */
 #workspaces button {
     padding: 0 8px;
     color: #a6adc8;
@@ -34,6 +42,7 @@ window#waybar {
     color: #bac2de;
 }
 
+/* Right-side status modules */
 #clock,
 #power-profiles-daemon,
 #backlight,
@@ -46,6 +55,7 @@ window#waybar {
     color: #cdd6f4;
 }
 
+/* TLP power profile highlights */
 #power-profiles-daemon.performance {
     color: #f38ba8;
 }
@@ -58,6 +68,7 @@ window#waybar {
     color: #a6e3a1;
 }
 
+/* Battery & muted/disconnected states */
 #battery.charging {
     color: #a6e3a1;
 }
