@@ -150,6 +150,7 @@ fi
 | `SUPER + B` | Open browser (`firefox`) |
 | `SUPER + SHIFT + B` | Toggle Waybar visibility |
 | `SUPER + E` | Open file manager (`dolphin`) |
+| `SUPER + T` | Open Taskwarrior todo list (`task`) |
 | `SUPER + W` | Close active window |
 | `SUPER + F` | Toggle fullscreen |
 | `SUPER + V` / `P` / `J` | Toggle floating / Pseudotile / Toggle split |

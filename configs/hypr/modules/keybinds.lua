@@ -7,12 +7,14 @@ local terminal    = "uwsm app -- kitty"
 local fileManager = "uwsm app -- dolphin"
 local menu        = "hyprlauncher"
 local browser     = "uwsm app -- firefox"
+local tasks       = [[uwsm app -- kitty --class taskwarrior --title Tasks -e sh -c 'task list; exec "${SHELL:-/bin/sh}"']]
 
 -- Applications & session
 hl.bind(mainMod .. " + Return",    hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + space",     hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd(browser))
+hl.bind(mainMod .. " + T",         hl.dsp.exec_cmd(tasks))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("pkill -SIGUSR1 -x waybar"))
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("uwsm stop"))
 hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("loginctl lock-session"))

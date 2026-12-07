@@ -30,3 +30,12 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+-- Float and center Taskwarrior terminal
+hl.window_rule({
+    name   = "taskwarrior-float",
+    match  = { class = "^taskwarrior$" },
+    float  = true,
+    center = true,
+    size   = "(monitor_w*0.65) (monitor_h*0.65)",
+})

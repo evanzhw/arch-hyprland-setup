@@ -35,7 +35,7 @@ install_hyprland_packages() {
         waybar mako libnotify \
         xdg-desktop-portal-hyprland xdg-desktop-portal-gtk dconf adw-gtk-theme \
         qt5-wayland qt6-wayland qt6ct breeze breeze-icons archlinux-xdg-menu \
-        dolphin firefox \
+        dolphin firefox task \
         wl-clipboard grim slurp brightnessctl playerctl pavucontrol \
         pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber \
         noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-jetbrains-mono-nerd
