@@ -1,9 +1,9 @@
 -- Appearance & layouts (~/.config/hypr/modules/appearance.lua)
--- Configures zero-gap tiling, gradient active borders, rounded corners with blur/shadow,
+-- Configures zero-gap tiling, subtle borders, rounded corners with blur/shadow,
 -- layout defaults (dwindle/master/scrolling), and layer overlay behavior.
 
 hl.config({
-    -- Zero outer/inner gaps with a 2px gradient active border
+    -- Zero outer/inner gaps with a subtle 2px border
     general = {
         gaps_in          = 0,
         gaps_out         = 0,
@@ -13,8 +13,8 @@ hl.config({
         layout           = "dwindle",
 
         col = {
-            active_border   = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
-            inactive_border = "rgba(595959aa)",
+            active_border   = "rgba(585b7099)",
+            inactive_border = "rgba(1e1e2e66)",
         },
     },
 

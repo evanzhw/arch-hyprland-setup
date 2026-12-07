@@ -122,6 +122,47 @@ install_kernel() {
     log_ok "CachyOS kernel ready"
 }
 
+# Ensure Limine's boot menu timeout is set to 3 seconds.
+set_limine_timeout() {
+    local limine_conf="$1" target="3"
+    local current
+    current="$(sudo awk '
+        /^[[:space:]]*:?\// { exit }
+        tolower($0) ~ /^[[:space:]]*timeout[[:space:]]*:/ {
+            sub(/^[[:space:]]*[^:]+:[[:space:]]*/, "")
+            sub(/[[:space:]]*(#.*)?$/, "")
+            print
+            exit
+        }
+    ' "${limine_conf}")"
+
+    if [[ "${current}" == "${target}" ]]; then
+        log_ok "Limine timeout already set to ${target}s"
+        return 0
+    fi
+
+    local tmp_conf
+    tmp_conf="$(mktemp /tmp/limine.conf.XXXXXX)"
+    sudo awk -v t="${target}" '
+        BEGIN { in_header = 1; updated = 0 }
+        in_header && /^[[:space:]]*:?\// {
+            if (!updated) { print "timeout: " t; updated = 1 }
+            in_header = 0
+        }
+        in_header && tolower($0) ~ /^[[:space:]]*timeout[[:space:]]*:/ {
+            print "timeout: " t
+            updated = 1
+            next
+        }
+        { print }
+        END { if (!updated) print "timeout: " t }
+    ' "${limine_conf}" > "${tmp_conf}"
+
+    sudo cp "${tmp_conf}" "${limine_conf}"
+    rm -f "${tmp_conf}"
+    log_ok "Set Limine timeout to ${target}s in ${limine_conf}"
+}
+
 # Prepend a `/Arch Linux (CachyOS)` entry to limine.conf reusing the existing
 # kernel cmdline and boot volume prefix, keeping stock Arch as a fallback.
 update_limine_config() {
@@ -135,6 +176,7 @@ update_limine_config() {
 
     if sudo grep -Fiq 'vmlinuz-linux-cachyos' "${limine_conf}"; then
         log_ok "CachyOS entry already exists in ${limine_conf}"
+        set_limine_timeout "${limine_conf}"
         return 0
     fi
 
@@ -199,6 +241,7 @@ update_limine_config() {
     sudo cp "${tmp_conf}" "${limine_conf}"
     rm -f "${tmp_conf}"
     log_ok "Added '/Arch Linux (CachyOS)' to ${limine_conf} (stock entry kept as fallback)"
+    set_limine_timeout "${limine_conf}"
 }
 
 module_run() {

@@ -148,6 +148,7 @@ fi
 | `SUPER + Return` | Open terminal (`kitty`) |
 | `SUPER + Space` | Open app launcher (`hyprlauncher`) |
 | `SUPER + B` | Open browser (`firefox`) |
+| `SUPER + SHIFT + B` | Toggle Waybar visibility |
 | `SUPER + E` | Open file manager (`dolphin`) |
 | `SUPER + W` | Close active window |
 | `SUPER + F` | Toggle fullscreen |
