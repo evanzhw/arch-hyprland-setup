@@ -12,7 +12,7 @@
 
 MODULE_ID="apps"
 MODULE_NAME="Extra & AUR Apps"
-MODULE_DESC="yay AUR helper, GitHub CLI (gh), and extra packages (antigravity, antigravity-cli)"
+MODULE_DESC="yay AUR helper, GitHub CLI (gh), and extra packages (zed, antigravity, antigravity-cli)"
 MODULE_NEEDS_SUDO=1
 MODULE_NEEDS_NETWORK=1
 MODULE_NEEDS_SYNC=1
@@ -21,6 +21,7 @@ MODULE_INCLUDE_IN_ALL=1
 # Official Arch / CachyOS repository packages
 PACMAN_APPS=(
     github-cli
+    zed
 )
 
 # AUR packages installed via yay
